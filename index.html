@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Janamdin Mubarak!</title>
+    <!-- Premium Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at center, #1b0630 0%, #080214 70%, #010005 100%);
+            --gold-primary: #f5af19;
+            --gold-secondary: #ffe066;
+            --gold-gradient: linear-gradient(135deg, #ffe066 0%, #f5af19 50%, #e65c00 100%);
+            --card-pink: linear-gradient(135deg, #fffcfd 0%, #ffeef2 50%, #ffd1dc 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-gradient);
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Full Screen Click/Tap Trigger Overlay */
+        #screen-trigger {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99; /* Always on top initially */
+            cursor: pointer;
+        }
+
+        /* Sky Fireworks & Rocket Launch Canvas */
+        #canvas-fireworks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite alternate;
+            opacity: 0.35;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Main Center Scene Stage */
+        .scene {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        /* Floating Click Instruction Above */
+        .click-tag {
+            background: var(--gold-gradient);
+            color: #1a052e;
+            padding: 8px 18px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-radius: 30px;
+            box-shadow: 0 6px 18px rgba(245, 175, 25, 0.45);
+            animation: bounceTag 1.2s ease-in-out infinite alternate;
+            z-index: 20;
+            white-space: nowrap;
+            margin-bottom: 25px;
+            transition: opacity 0.5s cubic-bezier(0.25, 1, 0.5, 1), transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform, opacity;
+        }
+
+        @keyframes bounceTag {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-12px); }
+        }
+
+        /* Outer Box Holder for Buttery Smooth Exit Animation */
+        .presentation-stage {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform, opacity;
+            z-index: 10;
+        }
+
+        .presentation-stage.fade-out {
+            opacity: 0;
+            transform: translateY(100px) scale(0.3);
+            pointer-events: none;
+        }
+
+        /* Highly Professional Isometric Vector Gift Box (100% Warp-Proof) */
+        .vector-gift-box {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            animation: boxFloat 3s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+
+        @keyframes boxFloat {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-10px) scale(1.02); }
+        }
+
+        /* Soft Buttery Transitions for Lid popping up */
+        .box-lid-svg {
+            position: absolute;
+            top: -20px;
+            left: -5px;
+            width: 190px;
+            height: auto;
+            z-index: 12;
+            transition: transform 1.2s cubic-bezier(0.25, 1.2, 0.5, 1), opacity 0.8s ease-in;
+            transform-origin: bottom center;
+            will-change: transform, opacity;
+        }
+
+        .presentation-stage.opened .box-lid-svg {
+            transform: translateY(-220px) rotate(-15deg) scale(0.65);
+            opacity: 0;
+        }
+
+        .box-body-svg {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 180px;
+            height: auto;
+            z-index: 10;
+        }
+
+        /* Realistic Vector Birthday Cake (Fades & Rises) */
+        .vector-cake {
+            position: absolute;
+            top: -5px;
+            left: 30px;
+            width: 120px;
+            height: auto;
+            z-index: 11;
+            opacity: 0;
+            transform: translateY(50px) scale(0.1);
+            transition: transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1s ease-out;
+            will-change: transform, opacity;
+        }
+
+        .presentation-stage.opened .vector-cake {
+            opacity: 1;
+            transform: translateY(-95px) scale(1.05);
+        }
+
+        .candle-flame-vector {
+            animation: vectorFlicker 0.15s ease-in-out infinite alternate;
+            transform-origin: 60px 22px; /* Centers the flame on the candle */
+        }
+
+        @keyframes vectorFlicker {
+            0% { transform: scale(0.9) skewX(-2deg); opacity: 0.85; }
+            100% { transform: scale(1.1) skewX(2deg); opacity: 1; }
+        }
+
+        /* Gold Glow Behind Box */
+        .golden-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.1);
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.9) 0%, rgba(255, 150, 0, 0.2) 60%, transparent 100%);
+            opacity: 0;
+            transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 1.2s;
+            pointer-events: none;
+            z-index: 9;
+            will-change: transform, opacity;
+        }
+
+        .presentation-stage.opened .golden-glow {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.8);
+        }
+
+        /* Welcome Instructions Screen (Below Box) */
+        .welcome-screen {
+            position: relative;
+            text-align: center;
+            z-index: 15;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            margin-top: 15px;
+            padding: 0 20px;
+        }
+        .welcome-title {
+            font-size: clamp(0.95rem, 3.8vw, 1.25rem);
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+            letter-spacing: 0.5px;
+            animation: breathe 2s infinite alternate;
+        }
+        @keyframes breathe {
+            0% { opacity: 0.75; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1.02); }
+        }
+
+        /* GREETING CARD (Warp-proof, Premium Envelope Design) */
+        .card-container {
+            display: none; /* Initially Hidden to Prevent Overlap */
+            position: absolute;
+            z-index: 25;
+            width: 92%;
+            max-width: 440px;
+            padding: 24px 20px;
+            border-radius: 20px;
+            background: var(--card-pink);
+            border: 3px double #d4af37;
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.8), 
+                        inset 0 0 15px rgba(255, 255, 255, 0.85);
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8) translateY(55px);
+            transition: opacity 1.2s cubic-bezier(0.19, 1, 0.22, 1), transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+            will-change: transform, opacity;
+            overflow: hidden;
+        }
+
+        .card-container.visible {
+            display: block;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Double border & Gold corners */
+        .gold-corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px solid #d4af37;
+            pointer-events: none;
+        }
+        .corner-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+        .corner-br { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+        .card-inner-border {
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            padding: 16px 14px;
+            height: 100%;
+            width: 100%;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .flower-badge {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+            animation: wiggle 3s ease-in-out infinite;
+            display: inline-block;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .card-header-1 {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: clamp(1.6rem, 5vw, 2.2rem);
+            color: #d11559;
+            margin-bottom: 2px;
+            text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.9);
+        }
+
+        .card-header-2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.6rem, 5.5vw, 2.2rem);
+            color: #7209b7;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .letter-body {
+            font-size: clamp(0.85rem, 2.8vw, 0.95rem);
+            line-height: 1.65;
+            color: #2b1130;
+            text-align: justify;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        
+        .letter-body p {
+            margin-bottom: 10px;
+        }
+
+        .salutation {
+            font-weight: 700;
+            color: #ad1457;
+            font-size: 1.05rem;
+            text-align: left;
+            margin-bottom: 6px;
+        }
+
+        .english-wish {
+            font-style: italic;
+            font-weight: 600;
+            color: #c2185b;
+            text-align: center;
+            margin: 14px 0;
+            font-size: clamp(0.85rem, 2.8vw, 0.95rem);
+        }
+
+        .signature {
+            text-align: right;
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            color: #ad1457;
+            margin-top: 10px;
+            line-height: 1.2;
+        }
+        .signature span {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #424242;
+            display: block;
+        }
+
+        /* Falling Rose Petals */
+        .petal {
+            position: absolute;
+            background: radial-gradient(circle at 35% 35%, #ff80ab, #e91e63);
+            border-radius: 120% 0 120% 120%;
+            opacity: 0.85;
+            pointer-events: none;
+            animation: fallPetal var(--d) linear infinite;
+            z-index: 4;
+            will-change: transform, opacity;
+        }
+        @keyframes fallPetal {
+            0% { transform: translateY(-50px) rotate(0deg) scale(0.6); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(360deg) scale(1.1); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Transparent Screen Click Overlay to open in ONE CLICK anywhere -->
+    <div id="screen-trigger"></div>
+
+    <!-- Sky Rockets Physics Canvas -->
+    <canvas id="canvas-fireworks"></canvas>
+
+    <!-- Starry night -->
+    <div class="stars-container" id="stars"></div>
+
+    <!-- Falling Petals -->
+    <div class="balloons-container" id="petals-container"></div>
+
+    <!-- Main Scene Stage -->
+    <div class="scene">
+        
+        <!-- Interactive "CLICK ME" tag -->
+        <div class="click-tag" id="click-tag">Screen Par Kahin Bhi Click Karein! 🎁✨</div>
+
+        <!-- Presentation stage containing Box + Cake -->
+        <div class="presentation-stage" id="presentation-stage">
+            
+            <div class="golden-glow"></div>
+
+            <!-- Beautiful Vector Birthday Cake (Warp-Proof circular structure) -->
+            <div class="vector-cake">
+                <svg viewBox="0 0 120 120" width="100%" height="100%">
+                    <!-- Bottom Stand -->
+                    <ellipse cx="60" cy="100" rx="45" ry="10" fill="#ad1457" opacity="0.3"/>
+                    <ellipse cx="60" cy="98" rx="42" ry="8" fill="#e2e2e2"/>
+                    <!-- Tier 1 (Bottom purple tier) -->
+                    <rect x="25" y="65" width="70" height="28" fill="#8e24aa"/>
+                    <ellipse cx="60" cy="93" rx="35" ry="7" fill="#8e24aa"/>
+                    <ellipse cx="60" cy="65" rx="35" ry="7" fill="#ba68c8"/>
+                    <!-- Yellow frosting drip tier 1 -->
+                    <path d="M 25 65 Q 30 75 35 65 Q 40 78 45 65 Q 55 78 60 65 Q 70 75 75 65 Q 85 75 90 65 Q 93 72 95 65 L 95 69 Q 93 76 90 69 Q 85 79 75 69 Q 70 79 60 69 Q 55 82 45 69 Q 40 82 35 69 Q 30 79 25 69 Z" fill="#ffd54f"/>
+                    
+                    <!-- Tier 2 (Top pink strawberry tier) -->
+                    <rect x="35" y="42" width="50" height="20" fill="#e91e63"/>
+                    <ellipse cx="60" cy="62" rx="25" ry="5" fill="#e91e63"/>
+                    <ellipse cx="60" cy="42" rx="25" ry="5" fill="#ff80ab"/>
+                    <!-- White cream drip on top -->
+                    <path d="M 35 42 Q 40 48 45 42 Q 50 50 55 42 Q 65 50 70 42 Q 78 48 81 42 Q 83 46 85 42 L 85 45 Q 83 49 81 45 Q 78 51 70 45 Q 65 53 55 45 Q 50 53 45 45 Q 40 50 35 45 Z" fill="#ffffff"/>
+                    
+                    <!-- Cherry on Top -->
+                    <circle cx="60" cy="35" r="5" fill="#d50000"/>
+                    <path d="M 60 31 Q 63 24 67 22" stroke="#3e2723" stroke-width="1.5" fill="none"/>
+
+                    <!-- Glowing Candle -->
+                    <rect x="58" y="18" width="4" height="14" fill="#29b6f6" rx="1"/>
+                    <!-- Candle flame with flicker animation -->
+                    <g class="candle-flame-vector">
+                        <path d="M 60 4 Q 63 11 60 16 Q 57 11 60 4" fill="url(#flameGrad)" filter="drop-shadow(0 0 4px #ff9100)"/>
+                    </g>
+                    
+                    <!-- Gradients and definitions -->
+                    <defs>
+                        <radialGradient id="flameGrad" cx="50%" cy="80%" r="50%">
+                            <stop offset="0%" stop-color="#ffffff" />
+                            <stop offset="40%" stop-color="#ffeb3b" />
+                            <stop offset="100%" stop-color="#ff3d00" />
+                        </radialGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Highly Professional Shiny Isometric Gift Box -->
+            <div class="vector-gift-box">
+                <!-- Box Lid SVG Group (Flies away seamlessly) -->
+                <svg class="box-lid-svg" viewBox="0 0 100 50" width="100%">
+                    <!-- Top Ribbon & Gold Bow -->
+                    <path d="M 50 15 L 50 25 M 34 18 L 66 18" stroke="#ffe066" stroke-width="5" stroke-linecap="round"/>
+                    <!-- Shiny isometric lid cap -->
+                    <path d="M 10 22 L 50 5 L 90 22 L 50 38 Z" fill="#3a186b" stroke="#502496" stroke-width="0.5"/>
+                    <path d="M 10 22 L 50 38 L 50 48 L 10 32 Z" fill="#2d1154"/>
+                    <path d="M 90 22 L 50 38 L 50 48 L 90 32 Z" fill="#240a47"/>
+                    <!-- Gold ribbons wrapping lid -->
+                    <path d="M 30 13.5 L 50 22 L 50 32 L 30 23.5 Z" fill="url(#goldLidGrad)"/>
+                    <path d="M 70 13.5 L 50 22 L 50 32 L 70 23.5 Z" fill="url(#goldLidGrad)"/>
+                    
+                    <defs>
+                        <linearGradient id="goldLidGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ffe066"/>
+                            <stop offset="50%" stop-color="#f5af19"/>
+                            <stop offset="100%" stop-color="#e65c00"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+
+                <!-- Box Body SVG (Stays perfectly symmetrical) -->
+                <svg class="box-body-svg" viewBox="0 0 100 90" width="100%">
+                    <!-- Isometric Box Base Left Face -->
+                    <path d="M 10 16 L 50 32 L 50 82 L 10 66 Z" fill="#2d1154" stroke="#461f7c" stroke-width="0.5"/>
+                    <!-- Isometric Box Base Right Face -->
+                    <path d="M 90 16 L 50 32 L 50 82 L 90 66 Z" fill="#240a47" stroke="#461f7c" stroke-width="0.5"/>
+                    
+                    <!-- Golden Ribbons crossing body -->
+                    <path d="M 30 24 L 30 74 L 50 82 L 50 32 Z" fill="url(#goldBodyGrad)"/>
+                    <path d="M 70 24 L 70 74 L 50 82 L 50 32 Z" fill="url(#goldBodyGrad)"/>
+
+                    <defs>
+                        <linearGradient id="goldBodyGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#ffe066"/>
+                            <stop offset="50%" stop-color="#f5af19"/>
+                            <stop offset="100%" stop-color="#e65c00"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+        </div>
+
+        <!-- Initial Welcome Instruction Under Box -->
+        <div class="welcome-screen" id="welcome-hint">
+            <div class="welcome-title">🎁 Surprising Gift Kholne Ke Liye Touch Karein! 🎁</div>
+        </div>
+
+        <!-- Custom Luxurious Pink & Gold Greeting Letter -->
+        <div class="card-container" id="card">
+            <div class="gold-corner corner-tl"></div>
+            <div class="gold-corner corner-tr"></div>
+            <div class="gold-corner corner-bl"></div>
+            <div class="gold-corner corner-br"></div>
+
+            <div class="card-inner-border">
+                <div class="flower-badge">🌸🌹👑</div>
+                <h1 class="card-header-1">🎉 Happy Birthday! 🎉</h1>
+                <h2 class="card-header-2">Best Wishes from Shahzaib ✨</h2>
+                
+                <div class="letter-body">
+                    <p class="salutation">Meri pyari cousin,</p>
+                    <p>Aaj tumhara khaas din hai. Dil se dua hai ke Allah tumhari zindagi ko hamesha khushiyon, sehat, kamyabi aur barkaton se bhar de. Har naya din tumhare liye nayi umeedein aur nayi khushiyan lekar aaye.</p>
+                    <p>Allah tumhari har jaiz dua qubool farmaye, tumhein hamesha apni hifazat mein rakhe aur har qadam par kamyabi ata farmaye. Hamesha muskurati raho aur apni zindagi mein tarakki karti raho.</p>
+                    
+                    <p class="english-wish">Wishing you a wonderful birthday and a bright future ahead. 🎂✨</p>
+                    
+                    <p class="signature"><span>Best Wishes,</span>Shahzaib 🌸</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const screenTrigger = document.getElementById('screen-trigger');
+        const presentationStage = document.getElementById('presentation-stage');
+        const card = document.getElementById('card');
+        const welcomeHint = document.getElementById('welcome-hint');
+        const clickTag = document.getElementById('click-tag');
+        const starsContainer = document.getElementById('stars');
+        const petalsContainer = document.getElementById('petals-container');
+        const canvas = document.getElementById('canvas-fireworks');
+        const ctx = canvas.getContext('2d');
+
+        let isOpened = false;
+        let rockets = [];
+        let particles = [];
+        let loopId = null;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Sky background Twinkling Stars
+        function makeStars() {
+            starsContainer.innerHTML = '';
+            const starsCount = Math.min(Math.floor((window.innerWidth * window.innerHeight) / 10000), 65);
+            for (let i = 0; i < starsCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const s = Math.random() * 1.6 + 0.6;
+                star.style.width = `${s}px`;
+                star.style.height = `${s}px`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${Math.random() * 2 + 1.5}s`);
+                starsContainer.appendChild(star);
+            }
+        }
+        makeStars();
+
+        // Beautiful falling pink rose petals
+        function makePetals() {
+            petalsContainer.innerHTML = '';
+            const count = Math.min(Math.floor(window.innerWidth / 40), 18);
+            for (let i = 0; i < count; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                const size = Math.random() * 10 + 8;
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size + 3}px`;
+                petal.style.left = `${Math.random() * 100}%`;
+                petal.style.setProperty('--d', `${Math.random() * 7 + 5}s`);
+                petal.style.animationDelay = `${Math.random() * 5}s`;
+                petal.style.borderRadius = `${Math.random()*100 + 100}% 0 ${Math.random()*100 + 100}% ${Math.random()*100 + 100}%`;
+                petalsContainer.appendChild(petal);
+            }
+        }
+        makePetals();
+
+        // --- REALISTIC SKY ROCKET & FIREWORKS PHYSICS ENGINE ---
+        class Rocket {
+            constructor(startX, targetX, targetY) {
+                this.x = startX;
+                this.y = canvas.height;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                
+                const dx = this.targetX - this.x;
+                const dy = this.targetY - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const speed = Math.random() * 3 + 8; // Quick rockets
+
+                this.vx = (dx / distance) * speed;
+                this.vy = (dy / distance) * speed;
+                
+                const colors = ['#ff4081', '#f5af19', '#00e5ff', '#ffd54f', '#e040fb', '#ffffff'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.trail = [];
+                this.hasExploded = false;
+            }
+
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 10) this.trail.shift();
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Explode on reaching height
+                if (this.vy >= 0 || this.y <= this.targetY) {
+                    this.hasExploded = true;
+                    this.explode();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                if (this.trail.length > 0) {
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for (let p of this.trail) {
+                        ctx.lineTo(p.x, p.y);
+                    }
+                }
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            explode() {
+                const sparksCount = 40; // Balanced spark density
+                for (let i = 0; i < sparksCount; i++) {
+                    const angle = (Math.PI * 2 / sparksCount) * i + (Math.random() * 0.4 - 0.2);
+                    const speed = Math.random() * 5 + 2.5;
+                    particles.push(new Spark(this.x, this.y, angle, speed, this.color));
+                }
+            }
+        }
+
+        class Spark {
+            constructor(x, y, angle, speed, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.gravity = 0.12;
+                this.color = color;
+                this.alpha = 1.0;
+                this.size = Math.random() * 4 + 2.5;
+                this.fade = Math.random() * 0.012 + 0.008;
+            }
+
+            update() {
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.fade;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Automatic ongoing rockets after click
+        let rocketCooldown = 0;
+        function updateSimulation() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (isOpened) {
+                rocketCooldown++;
+                if (rocketCooldown % 60 === 0) {
+                    const sx = Math.random() * canvas.width;
+                    const tx = Math.random() * (canvas.width - 100) + 50;
+                    const ty = Math.random() * (canvas.height * 0.4) + 60;
+                    rockets.push(new Rocket(sx, tx, ty));
+                }
+            }
+
+            rockets.forEach((r, idx) => {
+                r.update();
+                r.draw();
+                if (r.hasExploded) {
+                    rockets.splice(idx, 1);
+                }
+            });
+
+            particles.forEach((p, idx) => {
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) {
+                    particles.splice(idx, 1);
+                }
+            });
+
+            loopId = requestAnimationFrame(updateSimulation);
+        }
+
+        // Heavy initial fireworks blasts
+        function launchInitialRockets() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            for (let i = 0; i < 45; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8 + 3;
+                particles.push(new Spark(cx, cy, angle, speed, '#ffd54f'));
+            }
+
+            const launches = [
+                { sx: canvas.width * 0.15, tx: canvas.width * 0.25, ty: canvas.height * 0.2 },
+                { sx: canvas.width * 0.4, tx: canvas.width * 0.45, ty: canvas.height * 0.15 },
+                { sx: canvas.width * 0.6, tx: canvas.width * 0.55, ty: canvas.height * 0.15 },
+                { sx: canvas.width * 0.85, tx: canvas.width * 0.75, ty: canvas.height * 0.2 }
+            ];
+
+            launches.forEach(pt => {
+                rockets.push(new Rocket(pt.sx, pt.tx, pt.ty));
+            });
+        }
+
+        // ONE-TAP UNWRAP SEQUENCE
+        function openGiftBox() {
+            if (isOpened) return;
+            isOpened = true;
+
+            // Kill the full screen tap overlay immediately so normal links / scrolls work
+            screenTrigger.remove();
+
+            // Hide the instructions smoothly
+            welcomeHint.style.opacity = '0';
+            clickTag.style.opacity = '0';
+            setTimeout(() => { 
+                welcomeHint.style.display = 'none'; 
+                clickTag.style.display = 'none'; 
+            }, 500);
+
+            // Pop box
+            presentationStage.classList.add('opened');
+
+            // Launch Sky Fireworks
+            launchInitialRockets();
+
+            // Buttery Smooth Fade-Out of Cake & Box together after 2.3 seconds
+            // To ensure 100% readable text without any elements blocking!
+            setTimeout(() => {
+                presentationStage.classList.add('fade-out');
+
+                // Bring in the gorgeous pink gold greeting card
+                setTimeout(() => {
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.classList.add('visible');
+                    }, 50);
+                }, 500);
+
+            }, 2300);
+        }
+
+        // Bind first tap on any part of screen
+        screenTrigger.addEventListener('click', openGiftBox);
+
+        // Run animation loop
+        updateSimulation();
+    </script>
+</body>
+</html>
